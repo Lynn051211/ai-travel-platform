@@ -10,12 +10,12 @@ graph TB
         U[👤 浏览器 / 手机]
     end
 
-    subgraph 前端 "Vue 3 + TypeScript :3000"
+    subgraph 前端[Vue 3 + TypeScript - 端口 3000]
         V[Element Plus UI]
         V --> |Nginx| API
     end
 
-    subgraph 后端 "FastAPI :8001"
+    subgraph 后端[FastAPI - 端口 8001]
         RT[路由层 routers/]
         AI[AI 引擎 ai/]
         MD[模型层 models/]
