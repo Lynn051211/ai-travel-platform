@@ -404,7 +404,7 @@ def api_calendar(city: str, preference: str = "综合"):
 # ── Global Search ────────────────────────────────────────────────
 
 @router.get("/search")
-def global_search(q: str, db: Session = Depends(get_db)):
+def global_search(q: str, db: Session = Depends(get_db), _=Depends(require_auth)):
     from models.city import City
     from models.attraction import Attraction
     from models.travel_note import TravelNote

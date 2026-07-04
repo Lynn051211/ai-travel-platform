@@ -1,8 +1,8 @@
-import random
 import io
 import os
 import re
 import uuid
+import secrets
 from io import BytesIO
 from datetime import datetime, timedelta, timezone
 
@@ -22,7 +22,7 @@ from utils import encrypt_phone, decrypt_phone, mask_phone
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-SECRET_KEY = "travel-system-secret-key-2024"
+SECRET_KEY = os.getenv("JWT_SECRET_KEY", os.urandom(32).hex())
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 24
 
@@ -118,7 +118,7 @@ def login(req: LoginRequest, db: Session = Depends(get_db)):
 def get_captcha(username: str):
     """Generate 4-char alphanumeric SVG captcha."""
     chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    code = "".join(random.choices(chars, k=4))
+    code = "".join([secrets.choice(chars) for _ in range(4)])
     captcha_store[username.lower()] = code.lower()
 
     image = ImageCaptcha(width=120, height=50)
@@ -136,7 +136,7 @@ def send_sms(phone: str):
     code = str(random.randint(100000, 999999))
     sms_store[phone] = (code, datetime.now(timezone.utc), 5)  # 5-min expiry
     print(f"\n[SMS] To: {phone}  Code: {code}  (5分钟内有效)\n")
-    return {"message": "验证码已发送，有效期5分钟", "code": code}  # dev mode returns code
+    return {"message": "验证码已发送，有效期5分钟"}
 
 
 # ── Forgot Password ──────────────────────────────────────────────
@@ -303,7 +303,7 @@ def change_password(req: ChangePasswordRequest, user: User = Depends(require_aut
 def profile_captcha(user: User = Depends(require_auth)):
     """Generate captcha for password change."""
     chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    code = "".join(random.choices(chars, k=4))
+    code = "".join([secrets.choice(chars) for _ in range(4)])
     captcha_store[f"pwd_{user.id}"] = code.lower()
 
     image = ImageCaptcha(width=120, height=50)
@@ -314,8 +314,7 @@ def profile_captcha(user: User = Depends(require_auth)):
     # Print code to console
     print(f"\n[CAPTCHA] User {user.username} (id={user.id})  Code: {code}\n")
 
-    return StreamingResponse(buf, media_type="image/png",
-                            headers={"X-Captcha-Code": code})
+    return StreamingResponse(buf, media_type="image/png")
 
 
 # ── Change Phone ──────────────────────────────────────────────────

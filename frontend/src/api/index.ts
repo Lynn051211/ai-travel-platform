@@ -92,7 +92,7 @@ export const profileApi = {
   myNotes: (status = "published", page = 1, pageSize = 10) => api.get("/profile/notes", { params: { status, page, page_size: pageSize } }),
   updateProfile: (nickname: string) => api.put("/auth/profile", { nickname }),
   changePassword: (oldPassword: string, newPassword: string, captcha: string) => api.put("/auth/password", { old_password: oldPassword, new_password: newPassword, captcha }),
-  profileCaptchaUrl: (token: string) => `/api/auth/profile/captcha?token=${token}`,
+  profileCaptchaUrl: () => "/api/auth/profile/captcha",
 };
 
 // ═══ Admin ═══════════════════
