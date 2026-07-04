@@ -39,7 +39,7 @@ services:
     container_name: travel_frontend
     restart: always
     ports:
-      - "3000:3000"
+      - "4021:3000"
     depends_on:
       - backend
     volumes:

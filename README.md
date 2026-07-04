@@ -10,7 +10,7 @@ graph TB
         U[👤 浏览器 / 手机]
     end
 
-    subgraph 前端[Vue 3 + TypeScript - 端口 3000]
+    subgraph 前端[Vue 3 + TypeScript - 端口 4021]
         V[Element Plus UI]
         V --> |Nginx| API
     end
@@ -74,7 +74,7 @@ bash start.sh     # Linux/Mac
 docker compose up -d  # Windows
 
 # 3. 访问
-# 前端：http://localhost:3000
+# 前端：http://localhost:4021
 # API 文档：http://localhost:8001/docs
 # 默认账号：admin123 / admin123
 ```
@@ -83,13 +83,13 @@ docker compose up -d  # Windows
 
 - Docker & Docker Compose v2+
 - 至少 4GB 可用内存
-- 端口 3000, 8001, 5433 未被占用
+- 端口 4021, 8001, 5433 未被占用
 
 ## 🔧 端口说明
 
 | 服务 | 技术 | 端口 |
 |------|------|------|
-| 前端 | Vue 3 + TypeScript + Vite | 3000 |
+| 前端 | Vue 3 + TypeScript + Vite | 4021 |
 | 后端 | FastAPI + Uvicorn | 8001 |
 | 数据库 | PostgreSQL 16 | 5433 |
 | 缓存 | Redis 7 | 6379（内部） |
@@ -193,11 +193,36 @@ travel_system/
 
 ## 🤖 模型配置
 
-AI 功能使用 DeepSeek API，配置方式：
+AI 功能兼容 **所有 OpenAI 接口格式** 的大模型（DeepSeek / Kimi / 通义千问 / GPT / Claude 等），无需选择供应商，只需要 API Key。
+
+### 配置步骤
 
 1. 复制 `.env.example` → `.env`
-2. 编辑 `.env` 填入 `DEEPSEEK_API_KEY=sk-your-key` 和 `QWEATHER_API_KEY=your-key`
-3. 重启服务生效
+2. 编辑 `.env`：
+   ```
+   DEEPSEEK_API_KEY=sk-你的Key
+   QWEATHER_API_KEY=你的和风天气Key
+   ```
+3. 如需更换模型供应商，修改 `backend/ai/agent.py` 中的 `base_url` 即可（默认为 DeepSeek）
+4. 重启服务：`docker compose restart backend`
+
+### 已支持的 14 家模型提供商 URL
+
+| 提供商 | API Base URL |
+|--------|-------------|
+| DeepSeek | `https://api.deepseek.com/v1` |
+| OpenAI GPT | `https://api.openai.com/v1` |
+| Anthropic Claude | `https://api.anthropic.com/v1` |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` |
+| 通义千问 (阿里云) | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| 字节豆包 (火山) | `https://ark.cn-beijing.volces.com/api/v3` |
+| Kimi (月之暗面) | `https://api.moonshot.cn/v1` |
+| 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` |
+| 百度文心 (千帆) | `https://qianfan.baidubce.com/v2` |
+| 零一万物 Yi | `https://api.lingyiwanwu.com/v1` |
+| 阶跃星辰 Step | `https://api.stepfun.com/v1` |
+| MiniMax | `https://api.minimax.chat/v1` |
+| 自定义 | 任意 OpenAI 兼容 URL |
 
 ## 📸 截图
 
