@@ -1,0 +1,12 @@
+#!/bin/bash
+echo "========== 用户 =========="
+docker exec travel_db psql -U root -d travel_system -c "SELECT id, username, phone, nickname, role, is_banned FROM users;"
+echo ""
+echo "========== 城市 =========="
+docker exec travel_db psql -U root -d travel_system -c "SELECT id, name, province, region, subregion FROM cities;"
+echo ""
+echo "========== 景点 =========="
+docker exec travel_db psql -U root -d travel_system -c "SELECT id, name, city_id, rating, price FROM attractions;"
+echo ""
+echo "========== 游记 =========="
+docker exec travel_db psql -U root -d travel_system -c "SELECT id, title, username, city FROM travel_notes;"

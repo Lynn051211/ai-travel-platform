@@ -1,0 +1,133 @@
+═══════════════════════════════════════════════════════
+  云游 - 使用说明
+═══════════════════════════════════════════════════════
+
+【一、启动项目】
+
+  1. 确保 Docker Desktop 已启动（右下角托盘有小鲸鱼图标）
+  2. 打开终端，进入项目目录：
+     cd C:\Users\20492\Desktop\project\travel_system
+  3. 启动所有服务：
+     docker compose up -d
+  4. 首次启动需要下载镜像和安装依赖，约 3-5 分钟
+  5. 启动完成后，浏览器打开：
+     http://localhost:3000
+
+  ※ 默认管理员账号：admin123 / admin123
+  ※ 普通用户请自行注册
+
+
+【二、停止项目】
+
+  停止服务但保留数据库数据（下次启动数据还在）：
+    docker compose down
+
+  停止服务并清除所有数据（相当于重置）：
+    docker compose down -v
+
+
+【三、重启项目】
+
+  如果修改了前端/后端代码需要生效：
+    docker compose up -d --build
+
+  仅重启某个服务：
+    docker compose restart backend    (重启后端)
+    docker compose restart frontend   (重启前端)
+
+
+【四、查看运行状态】
+
+  查看所有容器是否正常运行：
+    docker compose ps
+
+  三个容器都是 "Up" 状态即正常：
+    travel_db        → 数据库
+    travel_backend   → 后端 API
+    travel_frontend  → 前端页面
+
+  查看容器日志：
+    docker compose logs backend     (后端日志)
+    docker compose logs frontend    (前端日志)
+    docker compose logs -f          (实时跟踪所有日志)
+
+
+【五、端口说明】
+
+  服务          外部端口    内部端口    说明
+  ─────────────────────────────────────────
+  前端 Vite     3000        3000        浏览器访问入口
+  后端 API      8001        8000        后端接口
+  数据库        5433        5432        数据库连接
+
+
+【六、端口占用检查】
+
+  Windows 命令行检查端口是否被占用：
+
+    netstat -ano | findstr "3000"
+    netstat -ano | findstr "8001"
+    netstat -ano | findstr "5433"
+
+  如果输出为空 → 端口空闲，可以启动项目
+  如果有输出 → 端口被占用
+
+  查看是哪个程序占用的：
+    netstat -ano | findstr "3000"
+    (记住最后一列的数字 PID)
+    tasklist | findstr "PID号"
+
+
+【七、端口冲突解决】
+
+  如果端口被占用，两种方式解决：
+
+  方式一：停止占用端口的程序
+    1. 找到 PID：netstat -ano | findstr "3000"
+    2. 关闭进程：taskkill /PID 对应PID /F
+
+  方式二：修改项目端口映射
+    编辑 docker-compose.yml，如将 3000:3000 改为 3001:3000
+    然后重启：docker compose up -d
+
+
+【八、数据库连接】
+
+  用 Navicat / DBeaver 连接查看数据：
+
+    Host:     localhost
+    Port:     5433
+    User:     root
+    Password: 123456
+    Database: travel_system
+
+
+【九、项目端口总览】
+
+  端口      项目                  服务
+  ─────────────────────────────────────
+  3000      travel_system          前端
+  8001      travel_system          后端
+  5433      travel_system          数据库
+
+
+【十、常见问题】
+
+  Q: 启动报 "port is already in use"？
+  A: 参考第六、七节，检查并释放端口。
+
+  Q: 请求镜像失败（registry-1.docker.io 连接超时）？
+  A: Docker Desktop → 设置 → Docker Engine，检查 registry-mirrors
+     是否配置了可用的国内镜像源。
+
+  Q: 页面打开空白？
+  A: 按 Ctrl+Shift+R 硬刷新，清除浏览器缓存。
+
+  Q: 注册报错 422？
+  A: 可能是服务端刚重启，刷新页面再试。
+
+  Q: AI 功能报错？
+  A: 检查 .env 文件中的 DEEPSEEK_API_KEY 是否配置正确。
+
+  Q: 如何完全卸载项目？
+  A: docker compose down -v 然后删除整个 travel_system 文件夹。

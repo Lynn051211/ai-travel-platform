@@ -1,0 +1,38 @@
+[
+  {
+    "id": "s001",
+    "name": "点赞",
+    "url": "https://img.alicdn.com/imgextra/i3/2200724891264/O1CN01WQqKZX1kVK9XGjLqY_!!2200724891264.png",
+    "builtin": true
+  },
+  {
+    "id": "s002",
+    "name": "爱心",
+    "url": "https://img.alicdn.com/imgextra/i2/2200724891264/O1CN01qJ2kB41kVK9QmEF0S_!!2200724891264.png",
+    "builtin": true
+  },
+  {
+    "id": "s003",
+    "name": "大笑",
+    "url": "https://img.alicdn.com/imgextra/i1/2200724891264/O1CN012GhL501kVK9MKGLbm_!!2200724891264.png",
+    "builtin": true
+  },
+  {
+    "id": "s004",
+    "name": "哭",
+    "url": "https://img.alicdn.com/imgextra/i3/2200724891264/O1CN01buSEg01kVK9O8I21y_!!2200724891264.png",
+    "builtin": true
+  },
+  {
+    "id": "s005",
+    "name": "OK",
+    "url": "https://img.alicdn.com/imgextra/i2/2200724891264/O1CN01V1fGqo1kVK9ReThOU_!!2200724891264.png",
+    "builtin": true
+  },
+  {
+    "id": "s006",
+    "name": "鼓掌",
+    "url": "https://img.alicdn.com/imgextra/i4/2200724891264/O1CN01pmn7Gf1kVK9RmfnOd_!!2200724891264.png",
+    "builtin": true
+  }
+]

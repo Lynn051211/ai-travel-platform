@@ -1,0 +1,158 @@
+═══════════════════════════════════════════════════════
+  云游 - 服务器使用说明
+  服务器 IP：8.163.98.241
+  更新日期：2026-06-02
+═══════════════════════════════════════════════════════
+
+【一、启动项目】
+  1. SSH 登录服务器：
+     ssh root@8.163.98.241
+  2. 启动所有服务：
+     cd /opt/travel_system
+     docker compose up -d
+  3. 确认运行状态：
+     docker compose ps
+     三个容器都是 Up 即正常
+
+  ※ 已配置 restart: always，服务器重启后服务自动启动，无需手动操作
+
+
+【二、停止项目】
+  停止服务（数据保留）：
+    docker compose down
+
+  停止并清除数据（慎用）：
+    docker compose down -v
+
+
+【三、更新代码到服务器】
+  在本机执行，把本地修改上传到服务器：
+
+  方式一：只上传改动的文件（推荐，快）
+    scp "C:/Users/20492/Desktop/project/travel_system/backend/models/city.py" root@8.163.98.241:/opt/travel_system/backend/models/
+    scp "C:/Users/20492/Desktop/project/travel_system/backend/main.py" root@8.163.98.241:/opt/travel_system/backend/
+    scp "C:/Users/20492/Desktop/project/travel_system/frontend/src/views/Admin.vue" root@8.163.98.241:/opt/travel_system/frontend/src/views/
+
+  方式二：上传整个文件夹
+    scp -r "C:/Users/20492/Desktop/project/travel_system/backend" "C:/Users/20492/Desktop/project/travel_system/frontend" root@8.163.98.241:/opt/travel_system/
+
+  上传后重建容器：
+    ssh root@8.163.98.241 "cd /opt/travel_system && docker compose up -d --build"
+
+  如果只改了前端（Vue文件），可以直接重启前端（更快）：
+    ssh root@8.163.98.241 "cd /opt/travel_system && docker compose restart frontend"
+
+
+【四、数据库迁移（重要！）】
+  如果后端模型新增了字段（如新增 Column），需要手动给数据库加列：
+
+  1. 先上传代码并重建后端：
+     ssh root@8.163.98.241 "cd /opt/travel_system && docker compose up -d --build"
+
+  2. 查看后端日志确认缺哪些列：
+     docker logs travel_backend --tail 30
+
+  3. 手动添加缺失的列，例如：
+     docker exec travel_db psql -U root -d travel_system -c "ALTER TABLE cities ADD COLUMN IF NOT EXISTS country VARCHAR(50) DEFAULT '中国';"
+     docker exec travel_db psql -U root -d travel_system -c "ALTER TABLE travel_notes ADD COLUMN IF NOT EXISTS rating INTEGER DEFAULT 0;"
+
+  4. 更新已有数据，例如：
+     docker exec travel_db psql -U root -d travel_system -c "UPDATE cities SET country = '中国' WHERE country = '';"
+
+  5. 重启后端：
+     docker compose restart backend
+
+
+【五、查看运行日志】
+  docker compose logs backend      (后端日志)
+  docker compose logs frontend     (前端日志)
+  docker compose logs -f --tail=50 (实时跟踪)
+
+
+【六、查看数据库数据】
+  查看所有表：
+    for t in users cities attractions restaurants travel_notes note_comments note_likes favorites knowledge_docs; do echo "=== $t ==="; docker exec travel_db psql -U root -d travel_system -c "SELECT * FROM $t;"; echo; done
+
+  单独查看某张表：
+    docker exec travel_db psql -U root -d travel_system -c "SELECT * FROM 表名;"
+
+
+【七、数据库备份与恢复】
+  备份数据库：
+    docker exec travel_db pg_dump -U root travel_system > backup_$(date +%Y%m%d).sql
+
+  恢复数据库：
+    cat backup_20260529.sql | docker exec -i travel_db psql -U root -d travel_system
+
+
+【八、端口说明】
+  服务          外部端口    说明
+  ───────────────────────────────
+  前端 Vite     3000        用户访问入口
+  后端 API      8001        API 服务
+  数据库        5433        数据库（仅内网）
+
+
+【九、防火墙 / 安全组】
+  阿里云安全组需要开放的端口：
+    3000  - 前端页面（必须）
+    8001  - 后端 API（可选，前端通过 Vite 代理转发）
+
+  服务器本地防火墙：
+    ufw allow 3000
+
+
+【十、自启动说明】
+  所有容器已配置 restart: always，含义：
+  - 服务器关机重启 → Docker 自动启动 → 容器自动启动
+  - 容器异常退出 → Docker 自动重启容器
+  - 无需手动干预
+
+  验证重启策略：
+    docker inspect travel_db travel_backend travel_frontend --format '{{.Name}}: {{.HostConfig.RestartPolicy.Name}}'
+
+
+【十一、当前已部署的服务】
+  项目              路径                  端口
+  ────────────────────────────────────────────
+  云游  /opt/travel_system      3000/8001/5433
+
+
+【十二、常见问题】
+
+  Q: 启动报 "port is already in use"？
+  A: docker compose down 后重新 docker compose up -d
+
+  Q: 前端页面改了代码没生效？
+  A: docker compose restart frontend（Vite 热更新有时失效）
+
+  Q: 后端启动失败（日志有数据库错误）？
+  A: 通常是新增字段导致，参考第四节"数据库迁移"
+
+  Q: 镜像拉取失败 / 请求超时？
+  A: 编辑 /etc/docker/daemon.json
+     添加 "registry-mirrors": ["https://docker.1ms.run"]
+     systemctl restart docker
+
+  Q: 前端页面打不开（白屏或 404）？
+  A: 检查安全组是否放行 3000 端口
+
+  Q: AI 功能全部查询失败？
+  A: 检查 .env 文件中的 DEEPSEEK_API_KEY 是否正确：
+       cat /opt/travel_system/.env
+
+  Q: 忘记管理员密码？
+  A: 登录页点"忘记密码"重置，或直接改数据库：
+       docker exec travel_db psql -U root -d travel_system -c "UPDATE users SET hashed_password = '' WHERE username='admin123';"
+
+
+【十三、常用命令速查】
+  docker compose up -d             启动
+  docker compose down              停止
+  docker compose up -d --build     重建并启动
+  docker compose ps                查看状态
+  docker compose restart backend   重启后端
+  docker compose restart frontend  重启前端
+  docker compose logs frontend     前端日志
+  docker compose logs backend      后端日志
+  docker system prune -a           清理无用镜像（释放磁盘）
